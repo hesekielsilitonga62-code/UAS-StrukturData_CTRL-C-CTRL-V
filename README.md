@@ -1,6 +1,7 @@
 <img width="1920" height="1080" alt="Blue and White Gradient Modern Marketing Agency Profile Presentation" src="https://github.com/user-attachments/assets/f10c429b-87a4-41dd-9541-2fd883c9ddc7" />
 
-Nama Kelompok: CTRL+C, CTRL+V
+Nama Kelompok: CTRL+C, CTRL+V                 
+
 Anggota: 
 1. Khalis Tofari (251401036)
 2. Syahsabilli Fithra Nasution (251401051)
@@ -9,6 +10,7 @@ Anggota:
 5. Christian Isaac Wong (251401075)
 
 Deskripsi Program:
+
 FastTrack Logistics adalah aplikasi berbasis terminal yang dirancang untuk membantu admin gudang dalam mengelola operasional ekspedisi harian secara efisien. Aplikasi ini mencakup pengelolaan daftar paket, pelacakan status pengiriman, perencanaan rute kurir, hingga perancangan jaringan distribusi antarkota.
 
 Fitur - fitur : 
