@@ -1,5 +1,14 @@
 <img width="1920" height="1080" alt="Blue and White Gradient Modern Marketing Agency Profile Presentation" src="https://github.com/user-attachments/assets/f10c429b-87a4-41dd-9541-2fd883c9ddc7" />
 
+Nama Kelompok: CTRL+C, CTRL+V
+Anggota: 
+1. Khalis Tofari (251401036)
+2. Syahsabilli Fithra Nasution (251401051)
+3. Willyam Nicholas Siahaan (251401057)
+4. Hesekiel Silitonga (251401072)
+5. Christian Isaac Wong (251401075)
+
+Deskripsi Program:
 FastTrack Logistics adalah aplikasi berbasis terminal yang dirancang untuk membantu admin gudang dalam mengelola operasional ekspedisi harian secara efisien. Aplikasi ini mencakup pengelolaan daftar paket, pelacakan status pengiriman, perencanaan rute kurir, hingga perancangan jaringan distribusi antarkota.
 
 Fitur - fitur : 
@@ -12,7 +21,10 @@ Fitur - fitur :
    Quick Sort dipilih karena memiliki kompleksitas waktu rata-rata yang sangat cepat untuk mengurutkan data berskala besar,
    serta bekerja dengan tidak membutuhkan alokasi memori tambahan yang besar sehingga aplikasi terminal tetap ringan dan responsif.
 
-2. TBA
+2. Pencarian by ID dengan Hash Table 
+   Mencari detail suatu paket di dalam sistem secara cepat hanya dengan memasukkan ID atau nomor resinya, seperti nama barang, kategori, dan biaya pengiriman.
+
+   Hash Table dapat mencari data secara instan tanpa harus terurut datanya terlebih dahulu. Struktur ini mengubah ID langsung menjadi nomor bucket lewat fungsi hash, jauh       lebih efisien dibandingkan pencarian berurutan satu per satu (Linear Search yang memakan waktu). Juga stepnya lebih sedikit, rata-rata hanya satu langkah (O(1)), sehingga    pencarian tetap cepat meskipun datanya bertambah banyak. Jika terjadi collision, data disimpan berurutan dalam satu bucket dengan metode separate chaining (linked list).
 
 3. Searching by Binary Search
    Melacak dan menemukan informasi spesifik suatu paket di dalam sistem secara
