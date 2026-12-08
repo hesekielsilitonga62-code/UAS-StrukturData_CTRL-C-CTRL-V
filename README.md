@@ -99,4 +99,4 @@ FastTrack Logistics adalah aplikasi berbasis terminal yang dirancang untuk memba
 
    Pengujian mencakup 50 kasus: Union-Find, hasil MST pada graf Versi A (32 km, 9 jalur, 7 jalur ditolak, dicocokkan dengan *brute force*), kasus tepi (graf kosong, graf terputus, dua titik, bobot sama semua, nol titik), 250 graf acak (Kruskal = Prim = *brute force*, struktur selalu bebas siklus), serta 19 kasus validasi input.
 
-Link Youtube : TBA
+Link Youtube : https://youtu.be/oaMevf3-L0s?si=A8R_ZGiCGCicpNcX
