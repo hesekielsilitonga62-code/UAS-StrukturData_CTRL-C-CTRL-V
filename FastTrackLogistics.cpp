@@ -1,20 +1,44 @@
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdlib>
 #include <ctime>
 #include <iomanip>
 #include <iostream>
+#include <limits>
+#include <queue>
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <utility>
 #include <vector>
-#include <cctype>
 
-using namespace std;
+using std::cin;
+using std::cout;
+using std::endl;
+using std::greater;
+using std::left;
+using std::numeric_limits;
+using std::pair;
+using std::priority_queue;
+using std::queue;
+using std::reverse;
+using std::right;
+using std::setw;
+using std::size_t;
+using std::sort;
+using std::string;
+using std::to_string;
+using std::unordered_map;
+using std::vector;
+namespace chrono = std::chrono;
+namespace this_thread = std::this_thread;
 
 // ===================== dependensi cross platform =====================
 #ifdef _WIN32
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 #include <conio.h>
 #include <windows.h>
 
@@ -124,205 +148,212 @@ void opsi(char nom, string tek) {
 // ===================== FITUR 2: HASHING =====================
 
 struct simpul {
-    paket dat;
-    simpul* nex;
+  paket dat;
+  simpul *nex;
 };
- 
+
 class HashPaket {
 public:
-    static const int UKU = 23;
- 
+  static const int UKU = 20;
+
 private:
-    simpul* buc[UKU];
-    int jum;
- 
+  simpul *buc[UKU];
+  int jum;
+
 public:
-    HashPaket() {
-        for (int i = 0; i < UKU; i++) buc[i] = nullptr;
-        jum = 0;
+  HashPaket() {
+    for (int i = 0; i < UKU; i++) buc[i] = nullptr;
+    jum = 0;
+  }
+
+  ~HashPaket() {
+    for (int i = 0; i < UKU; i++) {
+      simpul *cur = buc[i];
+      while (cur != nullptr) {
+        simpul *hap = cur;
+        cur = cur->nex;
+        delete hap;
+      }
     }
- 
-    ~HashPaket() {
-        for (int i = 0; i < UKU; i++) {
-            simpul* cur = buc[i];
-            while (cur != nullptr) {
-                simpul* hap = cur;
-                cur = cur->nex;
-                delete hap;
-            }
-        }
+  }
+
+  HashPaket(const HashPaket &) = delete;
+  HashPaket &operator=(const HashPaket &) = delete;
+
+  int fungsiHash(int id) const { return id % UKU; }
+
+  int banyak() const { return jum; }
+
+  bool tambah(const paket &pak) {
+    int idx = fungsiHash(pak.id);
+
+    for (simpul *cur = buc[idx]; cur != nullptr; cur = cur->nex) {
+      if (cur->dat.id == pak.id) return false;
     }
 
-    HashPaket(const HashPaket&) = delete;
-    HashPaket& operator=(const HashPaket&) = delete;
- 
-    int fungsiHash(int id) const {
-        return id % UKU;
+    simpul *baru = new simpul{pak, nullptr};
+    if (buc[idx] == nullptr) {
+      buc[idx] = baru;
+    } else {
+      simpul *cur = buc[idx];
+      while (cur->nex != nullptr) cur = cur->nex;
+      cur->nex = baru;
     }
- 
-    int banyak() const { return jum; }
- 
-    bool tambah(const paket& pak) {
-        int idx = fungsiHash(pak.id);
- 
-        for (simpul* cur = buc[idx]; cur != nullptr; cur = cur->nex) {
-            if (cur->dat.id == pak.id) return false;
-        }
- 
-        simpul* baru = new simpul{pak, nullptr};
-        if (buc[idx] == nullptr) {
-            buc[idx] = baru;
-        } else {
-            simpul* cur = buc[idx];
-            while (cur->nex != nullptr) cur = cur->nex;
-            cur->nex = baru;
-        }
-        jum++;
-        return true;
-    }
-
-    const paket* cari(int id, int& idx, int& pos) const {
-        idx = fungsiHash(id);
-        pos = 0;
-        for (simpul* cur = buc[idx]; cur != nullptr; cur = cur->nex) {
-            pos++;
-            if (cur->dat.id == id) return &cur->dat;
-        }
-        return nullptr;
-    }
- 
-    void tampilStruktur() const {
-        warna(15);
-        cout << "  " << left << setw(8) << "BUCKET" << "ISI (ID paket)" << endl;
-        warna(8);
-        cout << "  " << string(50, '-') << endl;
- 
-        int kol = 0;
-        for (int i = 0; i < UKU; i++) {
-            warna(8);
-            cout << "  " << left << setw(8) << i;
- 
-            if (buc[i] == nullptr) {
-                warna(8);
-                cout << "(kosong)" << endl;
-                continue;
-            }
- 
-            kol++;
-            for (simpul* cur = buc[i]; cur != nullptr; cur = cur->nex) {
-                warna(warnaKat(cur->dat.kat));
-                cout << cur->dat.id;
-                if (cur->nex != nullptr) {
-                    warna(8);
-                    cout << " -> ";
-                }
-            }
-            cout << endl;
-        }
- 
-        warna(8);
-        cout << "  " << string(50, '-') << endl;
-        cout << "  " << jum << " paket, " << kol << " dari " << UKU << " bucket terisi" << endl;
-        warna(7);
-    }
-};
- 
-int muatData(vector<paket>& daf, HashPaket& tab) {
-    daf = dataPaket();
-    int gag = 0;
-    for (const auto& pak : daf) {
-        if (!tab.tambah(pak)) gag++;
-    }
-    return gag;
-}
-
-bool bacaID(string tek, int& has) {
-    size_t aw = tek.find_first_not_of(" \t");
-    if (aw == string::npos) return false;
-    size_t ak = tek.find_last_not_of(" \t");
-    tek = tek.substr(aw, ak - aw + 1);
- 
-    if (tek.size() > 9) return false;
-    for (char c : tek) {
-        if (!isdigit((unsigned char)c)) return false;
-    }
-    has = stoi(tek);
+    jum++;
     return true;
-}
- 
-void detailPaket(const paket& pak, int idx, int pos) {
-    warna(15);
-    cout << "Paket ditemukan" << endl;
-    warna(8);
-    cout << string(40, '-') << endl;
- 
-    warna(8);  cout << left << setw(12) << "ID";
-    warna(7);  cout << pak.id << endl;
- 
-    warna(8);  cout << left << setw(12) << "Barang";
-    warna(7);  cout << pak.bar << endl;
- 
-    warna(8);  cout << left << setw(12) << "Kategori";
-    warna(warnaKat(pak.kat));
-    cout << pak.kat << endl;
- 
-    warna(8);  cout << left << setw(12) << "Biaya";
-    warna(7);  cout << rupiah(pak.bia) << endl;
- 
-    warna(8);
-    cout << string(40, '-') << endl;
-    cout << "hash(" << pak.id << ") = " << pak.id << " % " << HashPaket::UKU << " = bucket " << idx << ", urutan ke-" << pos << " di chain" << endl;
-    warna(7);
-}
- 
-void fitur2_Hash(const HashPaket& tab) {
-    while (true) {
-        judul("Cari paket by ID", "hash table");
-        opsi('1', "Cari berdasarkan ID / nomor resi");
-        opsi('2', "Lihat struktur hash table");
-        opsi('0', "Kembali");
-        cout << endl << "> ";
- 
-        char pil = getchCompat(); // Fixed to cross-platform
-        cout << pil << endl << endl;
- 
-        if (pil == '0') return;
- 
-        if (pil == '1') {
-            cout << "Masukkan ID paket: ";
-            string inp;
-            getline(cin, inp);
-            cout << endl;
- 
-            int id;
-            if (!bacaID(inp, id)) {
-                warna(12);
-                cout << "ID tidak valid. Masukkan angka saja." << endl;
-                warna(7);
-            } else {
-                int idx, pos;
-                const paket* has = tab.cari(id, idx, pos);
-                if (has != nullptr) {
-                    detailPaket(*has, idx, pos);
-                } else {
-                    warna(12);
-                    cout << "Paket dengan ID " << id << " tidak ditemukan." << endl;
-                    warna(8);
-                    cout << "(dicek di bucket " << idx << ")" << endl;
-                    warna(7);
-                }
-            }
-        } else if (pil == '2') {
-            tab.tampilStruktur();
-        } else {
-            cout << "Pilihan tidak ada." << endl;
-        }
- 
-        warna(8);
-        cout << endl << "tekan tombol apa saja...";
-        warna(7);
-        getchCompat(); // Fixed to cross-platform
+  }
+
+  const paket *cari(int id, int &idx, int &pos) const {
+    idx = fungsiHash(id);
+    pos = 0;
+    for (simpul *cur = buc[idx]; cur != nullptr; cur = cur->nex) {
+      pos++;
+      if (cur->dat.id == id) return &cur->dat;
     }
+    return nullptr;
+  }
+
+  void tampilStruktur() const {
+    warna(15);
+    cout << "  " << left << setw(8) << "BUCKET" << "ISI (ID paket)" << endl;
+    warna(8);
+    cout << "  " << string(50, '-') << endl;
+
+    int kol = 0;
+    for (int i = 0; i < UKU; i++) {
+      warna(8);
+      cout << "  " << left << setw(8) << i;
+
+      if (buc[i] == nullptr) {
+        warna(8);
+        cout << "(kosong)" << endl;
+        continue;
+      }
+
+      kol++;
+      for (simpul *cur = buc[i]; cur != nullptr; cur = cur->nex) {
+        warna(warnaKat(cur->dat.kat));
+        cout << cur->dat.id;
+        if (cur->nex != nullptr) {
+          warna(8);
+          cout << " -> ";
+        }
+      }
+      cout << endl;
+    }
+
+    warna(8);
+    cout << "  " << string(50, '-') << endl;
+    cout << "  " << jum << " paket, " << kol << " dari " << UKU
+         << " bucket terisi" << endl;
+    warna(7);
+  }
+};
+
+int muatData(vector<paket> &daf, HashPaket &tab) {
+  daf = dataPaket();
+  int gag = 0;
+  for (const auto &pak : daf) {
+    if (!tab.tambah(pak)) gag++;
+  }
+  return gag;
+}
+
+bool bacaID(string tek, int &has) {
+  size_t aw = tek.find_first_not_of(" \t");
+  if (aw == string::npos) return false;
+  size_t ak = tek.find_last_not_of(" \t");
+  tek = tek.substr(aw, ak - aw + 1);
+
+  if (tek.size() > 9) return false;
+  for (char c : tek) {
+    if (!isdigit((unsigned char)c)) return false;
+  }
+  has = stoi(tek);
+  return true;
+}
+
+void detailPaket(const paket &pak, int idx, int pos) {
+  warna(15);
+  cout << "Paket ditemukan" << endl;
+  warna(8);
+  cout << string(40, '-') << endl;
+
+  warna(8);
+  cout << left << setw(12) << "ID";
+  warna(7);
+  cout << pak.id << endl;
+
+  warna(8);
+  cout << left << setw(12) << "Barang";
+  warna(7);
+  cout << pak.bar << endl;
+
+  warna(8);
+  cout << left << setw(12) << "Kategori";
+  warna(warnaKat(pak.kat));
+  cout << pak.kat << endl;
+
+  warna(8);
+  cout << left << setw(12) << "Biaya";
+  warna(7);
+  cout << rupiah(pak.bia) << endl;
+
+  warna(8);
+  cout << string(40, '-') << endl;
+  cout << "hash(" << pak.id << ") = " << pak.id << " % " << HashPaket::UKU
+       << " = bucket " << idx << ", urutan ke-" << pos << " di chain" << endl;
+  warna(7);
+}
+
+void fitur2_Hash(const HashPaket &tab) {
+  while (true) {
+    judul("Cari paket by ID", "hash table");
+    opsi('1', "Cari berdasarkan ID / nomor resi");
+    opsi('2', "Lihat struktur hash table");
+    opsi('0', "Kembali");
+    cout << endl << "> ";
+
+    char pil = getchCompat();
+    cout << pil << endl << endl;
+
+    if (pil == '0') return;
+
+    if (pil == '1') {
+      cout << "Masukkan ID paket: ";
+      string inp;
+      getline(cin, inp);
+      cout << endl;
+
+      int id;
+      if (!bacaID(inp, id)) {
+        warna(12);
+        cout << "ID tidak valid. Masukkan angka saja." << endl;
+        warna(7);
+      } else {
+        int idx, pos;
+        const paket *has = tab.cari(id, idx, pos);
+        if (has != nullptr) {
+          detailPaket(*has, idx, pos);
+        } else {
+          warna(12);
+          cout << "Paket dengan ID " << id << " tidak ditemukan." << endl;
+          warna(8);
+          cout << "(dicek di bucket " << idx << ")" << endl;
+          warna(7);
+        }
+      }
+    } else if (pil == '2') {
+      tab.tampilStruktur();
+    } else {
+      cout << "Pilihan tidak ada." << endl;
+    }
+
+    warna(8);
+    cout << endl << "tekan tombol apa saja...";
+    warna(7);
+    getchCompat();
+  }
 }
 
 // ===================== FITUR 1 & 3: SORTING & SEARCHING =====================
@@ -352,7 +383,8 @@ void tabelTampil(vector<paket> lis) {
 
   float tot = 0;
   warna(15);
-  cout << "  " << left << setw(6) << "ID" << setw(30) << "BARANG" << setw(13) << "KATEGORI" << right << setw(12) << "BIAYA" << endl;
+  cout << "  " << left << setw(6) << "ID" << setw(30) << "BARANG" << setw(13)
+       << "KATEGORI" << right << setw(12) << "BIAYA" << endl;
   warna(8);
   cout << "  " << string(61, '-') << endl;
 
@@ -372,7 +404,8 @@ void tabelTampil(vector<paket> lis) {
   cout << "  " << string(61, '-') << endl;
   cout << "  " << lis.size() << " paket";
   warna(15);
-  cout << right << setw(61 - 6 - to_string(lis.size()).length()) << rupiah(tot) << endl;
+  cout << right << setw(61 - 6 - to_string(lis.size()).length()) << rupiah(tot)
+       << endl;
   warna(7);
 }
 
@@ -500,11 +533,13 @@ void fitur3_Searching(vector<paket> daf) {
 
       if (ket != -1) {
         int kir = ket;
-        while (kir >= 0 && kapitil(daf[kir].bar).substr(0, car.length()) == car) {
+        while (kir >= 0 &&
+               kapitil(daf[kir].bar).substr(0, car.length()) == car) {
           kir--;
         }
         int kan = kir + 1;
-        while (kan < daf.size() && kapitil(daf[kan].bar).substr(0, car.length()) == car) {
+        while (kan < (int)daf.size() &&
+               kapitil(daf[kan].bar).substr(0, car.length()) == car) {
           has.push_back(daf[kan]);
           kan++;
         }
@@ -542,7 +577,7 @@ void fitur3_Searching(vector<paket> daf) {
           kir--;
         }
         int kan = kir + 1;
-        while (kan < daf.size() && kapitil(daf[kan].kat) == car) {
+        while (kan < (int)daf.size() && kapitil(daf[kan].kat) == car) {
           has.push_back(daf[kan]);
           kan++;
         }
@@ -572,7 +607,7 @@ void fitur3_Searching(vector<paket> daf) {
         }
       }
 
-      for (int i = pos; i < daf.size() && daf[i].bia <= ata; i++) {
+      for (int i = pos; i < (int)daf.size() && daf[i].bia <= ata; i++) {
         has.push_back(daf[i]);
       }
       cout << endl;
@@ -589,7 +624,7 @@ void fitur3_Searching(vector<paket> daf) {
   }
 }
 
-// ===================== FITUR 4: MANIFEST & RIWAYAT (YOURS) =====================
+// ===================== FITUR 4: MANIFEST & RIWAYAT =====================
 
 struct transaksi {
   string id;
@@ -698,7 +733,8 @@ void hapusManifest(vector<paket> &m) {
   warna(7);
 }
 
-void prosesPengiriman(vector<paket> &m, unordered_map<string, transaksi> &r, int &counter) {
+void prosesPengiriman(vector<paket> &m, unordered_map<string, transaksi> &r,
+                      int &counter) {
   judul("Proses Pengiriman", "konfirmasi manifest");
   if (m.empty()) {
     warna(12);
@@ -763,7 +799,8 @@ void lihatRiwayat(const unordered_map<string, transaksi> &r) {
   sort(ids.begin(), ids.end());
 
   warna(15);
-  cout << "  " << left << setw(12) << "ID" << setw(22) << "WAKTU" << right << setw(6) << "ITEM" << setw(16) << "TOTAL" << endl;
+  cout << "  " << left << setw(12) << "ID" << setw(22) << "WAKTU" << right
+       << setw(6) << "ITEM" << setw(16) << "TOTAL" << endl;
   warna(8);
   cout << "  " << string(56, '-') << endl;
 
@@ -831,7 +868,8 @@ void detailTransaksi(const unordered_map<string, transaksi> &r) {
   tabelTampil(t.items);
 }
 
-void fitur4_Manifest(const vector<paket> &semua, vector<paket> &manifest, unordered_map<string, transaksi> &riwayat, int &counter) {
+void fitur4_Manifest(const vector<paket> &semua, vector<paket> &manifest,
+                     unordered_map<string, transaksi> &riwayat, int &counter) {
   while (true) {
     judul("Manifest & Riwayat", "modul pengiriman");
     opsi('1', "Tambah paket ke manifest");
@@ -846,16 +884,417 @@ void fitur4_Manifest(const vector<paket> &semua, vector<paket> &manifest, unorde
     char pil = getchCompat();
     cout << pil << endl;
 
-    if (pil == '0') return;
-    else if (pil == '1') tambahManifest(semua, manifest);
-    else if (pil == '2') tampilManifest(manifest);
-    else if (pil == '3') hapusManifest(manifest);
-    else if (pil == '4') prosesPengiriman(manifest, riwayat, counter);
-    else if (pil == '5') lihatRiwayat(riwayat);
-    else if (pil == '6') detailTransaksi(riwayat);
+    if (pil == '0')
+      return;
+    else if (pil == '1')
+      tambahManifest(semua, manifest);
+    else if (pil == '2')
+      tampilManifest(manifest);
+    else if (pil == '3')
+      hapusManifest(manifest);
+    else if (pil == '4')
+      prosesPengiriman(manifest, riwayat, counter);
+    else if (pil == '5')
+      lihatRiwayat(riwayat);
+    else if (pil == '6')
+      detailTransaksi(riwayat);
     else {
       warna(12);
       cout << "Pilihan tidak ada.\n";
+      warna(7);
+    }
+
+    warna(8);
+    cout << endl << "tekan tombol apa saja...";
+    warna(7);
+    getchCompat();
+  }
+}
+
+// ===================== GRAF JARINGAN CABANG (FITUR 5 & 6) =====================
+
+struct Edge {
+  int to;
+  int jarak;
+};
+
+const int JUMLAH_KOTA = 10;
+const float TARIF_PER_KM = 4000.0f;
+
+string namaTitik(int id) {
+  if (id == 0) return "Titik 0 (Gudang Pusat)";
+  return "Titik " + to_string(id) + " (Cabang " + to_string(id) + ")";
+}
+
+vector<vector<Edge>> bangunGraf() {
+  vector<vector<Edge>> adj(JUMLAH_KOTA);
+
+  auto tambahJalur = [&](int u, int v, int w) {
+    adj[u].push_back({v, w});
+    adj[v].push_back({u, w});
+  };
+
+  // Sesuai graf Versi A (FastTrack Logistics)
+  tambahJalur(0, 1, 4);
+  tambahJalur(0, 2, 6);
+  tambahJalur(0, 3, 5);
+  tambahJalur(1, 4, 7);
+  tambahJalur(1, 5, 3);
+  tambahJalur(2, 3, 2);
+  tambahJalur(2, 6, 8);
+  tambahJalur(3, 5, 6);
+  tambahJalur(3, 6, 4);
+  tambahJalur(4, 7, 5);
+  tambahJalur(4, 8, 9);
+  tambahJalur(5, 7, 4);
+  tambahJalur(5, 9, 10);
+  tambahJalur(6, 9, 3);
+  tambahJalur(7, 8, 2);
+  tambahJalur(8, 9, 6);
+
+  for (int i = 0; i < JUMLAH_KOTA; i++) {
+    sort(adj[i].begin(), adj[i].end(),
+         [](const Edge &a, const Edge &b) { return a.to < b.to; });
+  }
+  return adj;
+}
+
+void tampilKoneksiGraf(const vector<vector<Edge>> &adj) {
+  warna(15);
+  cout << "  " << left << setw(24) << "TITIK" << "TERHUBUNG KE (jarak)"
+       << endl;
+  warna(8);
+  cout << "  " << string(58, '-') << endl;
+  for (int i = 0; i < JUMLAH_KOTA; i++) {
+    warna(i == 0 ? 11 : 14);
+    cout << "  " << left << setw(24) << namaTitik(i);
+    warna(7);
+    for (size_t j = 0; j < adj[i].size(); j++) {
+      cout << adj[i][j].to << " (" << adj[i][j].jarak << " km)";
+      if (j + 1 < adj[i].size()) cout << ", ";
+    }
+    cout << endl;
+  }
+  warna(8);
+  cout << "  " << string(58, '-') << endl;
+  warna(7);
+}
+
+// ===================== FITUR 5: TRAVERSAL GRAF (BFS & DFS) =====================
+
+vector<int> jalankanBFS(const vector<vector<Edge>> &adj, int mulai,
+                        vector<int> &level) {
+  vector<bool> visited(JUMLAH_KOTA, false);
+  level.assign(JUMLAH_KOTA, -1);
+  vector<int> urutan;
+  queue<int> q;
+
+  visited[mulai] = true;
+  level[mulai] = 0;
+  q.push(mulai);
+
+  while (!q.empty()) {
+    int u = q.front();
+    q.pop();
+    urutan.push_back(u);
+
+    for (const auto &e : adj[u]) {
+      if (!visited[e.to]) {
+        visited[e.to] = true;
+        level[e.to] = level[u] + 1;
+        q.push(e.to);
+      }
+    }
+  }
+  return urutan;
+}
+
+void dfsRekursif(const vector<vector<Edge>> &adj, int u, vector<bool> &visited,
+                 vector<int> &urutan) {
+  visited[u] = true;
+  urutan.push_back(u);
+
+  for (const auto &e : adj[u]) {
+    if (!visited[e.to]) {
+      dfsRekursif(adj, e.to, visited, urutan);
+    }
+  }
+}
+
+vector<int> jalankanDFS(const vector<vector<Edge>> &adj, int mulai) {
+  vector<bool> visited(JUMLAH_KOTA, false);
+  vector<int> urutan;
+  dfsRekursif(adj, mulai, visited, urutan);
+  return urutan;
+}
+
+void cetakUrutanTraversal(const string &label, const vector<int> &urutan) {
+  warna(15);
+  cout << "  " << label << ":" << endl << "  ";
+  for (size_t i = 0; i < urutan.size(); i++) {
+    warna(urutan[i] == 0 ? 11 : 10);
+    cout << urutan[i];
+    if (i + 1 < urutan.size()) {
+      warna(8);
+      cout << " -> ";
+    }
+  }
+  cout << endl;
+  warna(7);
+}
+
+void fitur5_Traversal(const vector<vector<Edge>> &adj) {
+  while (true) {
+    judul("Penelusuran cabang", "traversal graf (BFS & DFS) dari Titik 0");
+    opsi('1', "Simulasi BFS (jangkauan terdekat / per level)");
+    opsi('2', "Simulasi DFS (penelusuran jalur mendalam)");
+    opsi('3', "Bandingkan BFS & DFS + lihat peta koneksi");
+    opsi('0', "Kembali");
+    cout << endl << "> ";
+
+    char pil = getchCompat();
+    cout << pil << endl << endl;
+
+    if (pil == '0') return;
+
+    if (pil == '1') {
+      vector<int> level;
+      vector<int> urutan = jalankanBFS(adj, 0, level);
+      cetakUrutanTraversal("Urutan Kunjungan BFS", urutan);
+      cout << endl;
+      warna(15);
+      cout << "  Detail per tahap (level):" << endl;
+      warna(8);
+      cout << "  " << string(40, '-') << endl;
+      for (size_t i = 0; i < urutan.size(); i++) {
+        int u = urutan[i];
+        warna(8);
+        cout << "  Langkah " << setw(2) << (i + 1) << " : ";
+        warna(u == 0 ? 11 : 7);
+        cout << left << setw(24) << namaTitik(u);
+        warna(14);
+        cout << "[Level " << level[u] << "]" << endl;
+      }
+      warna(7);
+    } else if (pil == '2') {
+      vector<int> urutan = jalankanDFS(adj, 0);
+      cetakUrutanTraversal("Urutan Kunjungan DFS", urutan);
+      cout << endl;
+      warna(15);
+      cout << "  Detail langkah kunjungan:" << endl;
+      warna(8);
+      cout << "  " << string(40, '-') << endl;
+      for (size_t i = 0; i < urutan.size(); i++) {
+        int u = urutan[i];
+        warna(8);
+        cout << "  Langkah " << setw(2) << (i + 1) << " : ";
+        warna(u == 0 ? 11 : 7);
+        cout << namaTitik(u) << endl;
+      }
+      warna(7);
+    } else if (pil == '3') {
+      tampilKoneksiGraf(adj);
+      cout << endl;
+      vector<int> level;
+      vector<int> bfs = jalankanBFS(adj, 0, level);
+      vector<int> dfs = jalankanDFS(adj, 0);
+      cetakUrutanTraversal("BFS (Breadth-First Search)", bfs);
+      cout << endl;
+      cetakUrutanTraversal("DFS (Depth-First Search)  ", dfs);
+    } else {
+      warna(12);
+      cout << "Pilihan tidak ada." << endl;
+      warna(7);
+    }
+
+    warna(8);
+    cout << endl << "tekan tombol apa saja...";
+    warna(7);
+    getchCompat();
+  }
+}
+
+// ===================== FITUR 6: SHORTEST PATH & ONGKOS KIRIM =====================
+
+struct HasilDijkstra {
+  vector<int> dist;
+  vector<int> parent;
+};
+
+HasilDijkstra jalankanDijkstra(const vector<vector<Edge>> &adj, int mulai) {
+  const int INF = numeric_limits<int>::max();
+  HasilDijkstra res;
+  res.dist.assign(JUMLAH_KOTA, INF);
+  res.parent.assign(JUMLAH_KOTA, -1);
+
+  priority_queue<pair<int, int>, vector<pair<int, int>>,
+                 greater<pair<int, int>>>
+      pq;
+
+  res.dist[mulai] = 0;
+  pq.push({0, mulai});
+
+  while (!pq.empty()) {
+    int d = pq.top().first;
+    int u = pq.top().second;
+    pq.pop();
+
+    if (d > res.dist[u]) continue;
+
+    for (const auto &e : adj[u]) {
+      if (res.dist[u] != INF && res.dist[u] + e.jarak < res.dist[e.to]) {
+        res.dist[e.to] = res.dist[u] + e.jarak;
+        res.parent[e.to] = u;
+        pq.push({res.dist[e.to], e.to});
+      }
+    }
+  }
+  return res;
+}
+
+vector<int> rekonstruksiRute(const vector<int> &parent, int tujuan) {
+  vector<int> rute;
+  for (int v = tujuan; v != -1; v = parent[v]) {
+    rute.push_back(v);
+  }
+  reverse(rute.begin(), rute.end());
+  return rute;
+}
+
+int cariBobotEdge(const vector<vector<Edge>> &adj, int u, int v) {
+  for (const auto &e : adj[u]) {
+    if (e.to == v) return e.jarak;
+  }
+  return 0;
+}
+
+void tampilRuteDetail(const vector<vector<Edge>> &adj, const HasilDijkstra &h,
+                      int tujuan) {
+  if (h.dist[tujuan] == numeric_limits<int>::max()) {
+    warna(12);
+    cout << "Tidak ada jalur menuju " << namaTitik(tujuan) << "." << endl;
+    warna(7);
+    return;
+  }
+
+  vector<int> rute = rekonstruksiRute(h.parent, tujuan);
+  int totalJarak = h.dist[tujuan];
+  float ongkos = totalJarak * TARIF_PER_KM;
+
+  warna(15);
+  cout << "  Hasil Perhitungan Rute Terpendek" << endl;
+  warna(8);
+  cout << "  " << string(50, '-') << endl;
+
+  warna(8);
+  cout << "  " << left << setw(16) << "Asal";
+  warna(11);
+  cout << namaTitik(0) << endl;
+
+  warna(8);
+  cout << "  " << left << setw(16) << "Tujuan";
+  warna(14);
+  cout << namaTitik(tujuan) << endl;
+
+  warna(8);
+  cout << "  " << left << setw(16) << "Rute";
+  for (size_t i = 0; i < rute.size(); i++) {
+    warna(rute[i] == 0 ? 11 : 10);
+    cout << rute[i];
+    if (i + 1 < rute.size()) {
+      int w = cariBobotEdge(adj, rute[i], rute[i + 1]);
+      warna(8);
+      cout << " --(" << w << " km)--> ";
+    }
+  }
+  cout << endl;
+
+  warna(8);
+  cout << "  " << left << setw(16) << "Total Jarak";
+  warna(7);
+  cout << totalJarak << " km" << endl;
+
+  warna(8);
+  cout << "  " << left << setw(16) << "Tarif";
+  warna(7);
+  cout << rupiah(TARIF_PER_KM) << " / km" << endl;
+
+  warna(8);
+  cout << "  " << left << setw(16) << "Ongkos Kirim";
+  warna(10);
+  cout << rupiah(ongkos) << endl;
+
+  warna(8);
+  cout << "  " << string(50, '-') << endl;
+  warna(7);
+}
+
+void tampilSemuaRute(const HasilDijkstra &h) {
+  warna(15);
+  cout << "  " << left << setw(10) << "TUJUAN" << setw(24) << "RUTE TERPENDEK"
+       << right << setw(10) << "JARAK" << setw(16) << "ONGKOS KIRIM" << endl;
+  warna(8);
+  cout << "  " << string(60, '-') << endl;
+
+  for (int i = 1; i < JUMLAH_KOTA; i++) {
+    vector<int> rute = rekonstruksiRute(h.parent, i);
+    string ruteStr = "";
+    for (size_t j = 0; j < rute.size(); j++) {
+      ruteStr += to_string(rute[j]);
+      if (j + 1 < rute.size()) ruteStr += " -> ";
+    }
+
+    warna(14);
+    cout << "  " << left << setw(10) << ("Titik " + to_string(i));
+    warna(7);
+    cout << setw(24) << ruteStr;
+    warna(11);
+    cout << right << setw(7) << h.dist[i] << " km";
+    warna(10);
+    cout << setw(16) << rupiah(h.dist[i] * TARIF_PER_KM) << endl;
+  }
+  warna(8);
+  cout << "  " << string(60, '-') << endl;
+  warna(7);
+}
+
+void fitur6_ShortestPath(const vector<vector<Edge>> &adj) {
+  HasilDijkstra h = jalankanDijkstra(adj, 0);
+
+  while (true) {
+    judul("Rute terpendek & ongkos kirim",
+          "algoritma Dijkstra dari Titik 0 (tarif Rp 4.000/km)");
+    opsi('1', "Hitung rute & ongkos kirim ke kota tujuan");
+    opsi('2', "Lihat tabel rute terpendek ke semua kota (1 - 9)");
+    opsi('0', "Kembali");
+    cout << endl << "> ";
+
+    char pil = getchCompat();
+    cout << pil << endl << endl;
+
+    if (pil == '0') return;
+
+    if (pil == '1') {
+      tampilKoneksiGraf(adj);
+      cout << endl;
+      int tujuan = bacaInt("Pilih kota tujuan (1 - 9, atau 0 untuk batal): ");
+      cout << endl;
+      if (tujuan == 0) {
+        warna(8);
+        cout << "Dibatalkan." << endl;
+        warna(7);
+      } else if (tujuan < 1 || tujuan >= JUMLAH_KOTA) {
+        warna(12);
+        cout << "Kota tujuan tidak valid. Pilih antara 1 sampai 9." << endl;
+        warna(7);
+      } else {
+        tampilRuteDetail(adj, h, tujuan);
+      }
+    } else if (pil == '2') {
+      tampilSemuaRute(h);
+    } else {
+      warna(12);
+      cout << "Pilihan tidak ada." << endl;
       warna(7);
     }
 
@@ -878,7 +1317,7 @@ void fiturKosong(string jud) {
 
 int main() {
   loading();
-  
+
   // Initialize both the array and the hash table
   vector<paket> daf;
   HashPaket tab;
@@ -896,6 +1335,9 @@ int main() {
   unordered_map<string, transaksi> riwayat;
   int counterTrx = 1;
 
+  // Initialize graph for features 5 & 6
+  vector<vector<Edge>> graf = bangunGraf();
+
   while (true) {
     judul("Fast Track Logistics", "ada yang bisa dibantu?");
     opsi('1', "Urutkan daftar paket");
@@ -910,13 +1352,20 @@ int main() {
 
     char pil = getchCompat();
 
-    if (pil == '1') fitur1_Sorting(daf);
-    else if (pil == '2') fitur2_Hash(tab);
-    else if (pil == '3') fitur3_Searching(daf);
-    else if (pil == '4') fitur4_Manifest(daf, manifest, riwayat, counterTrx);
-    else if (pil == '5') fiturKosong("Penelusuran cabang");
-    else if (pil == '6') fiturKosong("Rute terpendek & ongkos kirim");
-    else if (pil == '7') fiturKosong("Jalur distribusi utama");
+    if (pil == '1')
+      fitur1_Sorting(daf);
+    else if (pil == '2')
+      fitur2_Hash(tab);
+    else if (pil == '3')
+      fitur3_Searching(daf);
+    else if (pil == '4')
+      fitur4_Manifest(daf, manifest, riwayat, counterTrx);
+    else if (pil == '5')
+      fitur5_Traversal(graf);
+    else if (pil == '6')
+      fitur6_ShortestPath(graf);
+    else if (pil == '7')
+      fiturKosong("Jalur distribusi utama");
     else if (pil == '0') {
       clearScreen();
       cout << "Terima kasih!" << endl;
