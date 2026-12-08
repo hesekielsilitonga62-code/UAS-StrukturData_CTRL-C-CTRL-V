@@ -55,9 +55,18 @@ FastTrack Logistics adalah aplikasi berbasis terminal yang dirancang untuk memba
 
    Kombinasi keduanya menunjukkan pemahaman bahwa struktur data harus dipilih sesuai karakteristik operasi: array untuk data linear berukuran kecil yang sering di-traverse, dan hash untuk lookup unik yang membutuhkan kecepatan maksimal.
 
-5. TBA
+5. **Simulasi Penelusuran Jaringan Cabang (Traversal Graf: BFS & DFS)**
+   Menampilkan urutan kunjungan ke seluruh cabang/kota yang terhubung (`Titik 0` sampai `Titik 9`) mulai dari `Titik 0 (Gudang Pusat)` menggunakan dua metode penelusuran graf, serta menyediakan tampilan peta koneksi antar cabang.
 
-6. TBA
+   Jaringan cabang direpresentasikan menggunakan **Adjacency List (`vector<vector<Edge>>`)** yang diurutkan menaik berdasarkan ID titik tujuan.
+
+   - **Breadth-First Search (BFS)** menggunakan struktur data **Queue (`std::queue`)** untuk mengunjungi cabang berdasarkan jangkauan terdekat per tahap (*level-by-level*), sehingga cocok untuk memetakan cabang berdasarkan jarak lompatan (*hop*) dari Gudang Pusat (`0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9`).
+   - **Depth-First Search (DFS)** menggunakan pendekatan **rekursif** untuk menelusuri satu jalur hingga cabang terdalam sebelum melakukan *backtrack* (`0 -> 1 -> 4 -> 7 -> 5 -> 3 -> 2 -> 6 -> 9 -> 8`).
+
+6. **Hitung Rute Terpendek & Ongkos Kirim (Shortest Path: Dijkstra)**
+   Menghitung jalur dengan total jarak terpendek beserta total biaya pengiriman (tarif **Rp 4.000/km**) dari `Titik 0 (Gudang Pusat)` menuju kota tujuan (`Titik 1` sampai `Titik 9`) yang dipilih pengguna, maupun menampilkan tabel rute terpendek ke seluruh kota sekaligus.
+
+   Fitur ini menggunakan **Algoritma Dijkstra** dengan **Min-Heap Priority Queue (`priority_queue` dengan `greater`)** karena seluruh bobot jarak antar kota bernilai non-negatif. Dengan min-heap, pengambilan titik dengan jarak akumulasi terkecil berjalan dalam **O((V + E) log V)**—jauh lebih efisien dibanding memeriksa semua kemungkinan jalur secara *brute force*.
 
 7. TBA
 
