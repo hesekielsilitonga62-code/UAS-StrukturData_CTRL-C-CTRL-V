@@ -68,6 +68,35 @@ FastTrack Logistics adalah aplikasi berbasis terminal yang dirancang untuk memba
 
    Fitur ini menggunakan **Algoritma Dijkstra** dengan **Min-Heap Priority Queue (`priority_queue` dengan `greater`)** karena seluruh bobot jarak antar kota bernilai non-negatif. Dengan min-heap, pengambilan titik dengan jarak akumulasi terkecil berjalan dalam **O((V + E) log V)**—jauh lebih efisien dibanding memeriksa semua kemungkinan jalur secara *brute force*.
 
-7. TBA
+7. **Jalur Distribusi Utama (Minimum Spanning Tree: Kruskal & Prim)**
+   Menentukan kumpulan jalur antarcabang dengan total jarak paling kecil yang tetap menghubungkan seluruh titik (`Titik 0` sampai `Titik 9`), sehingga perusahaan dapat memilih jalur utama yang paling hemat untuk dirawat dan dioperasikan. Pada jaringan bawaan (Versi A), dari 16 jalur dengan total **84 km**, MST hanya memakai **9 jalur dengan total 32 km** (penghematan **52 km atau 61,9%**).
+
+   Fitur ini menyediakan empat menu:
+
+   - **Algoritma Kruskal** menggunakan **Union-Find (Disjoint Set Union)** dengan *path halving* dan *union by rank*. Seluruh jalur diurutkan berdasarkan jarak, lalu diterima jika tidak membentuk siklus. Hasilnya ditampilkan dalam **tabel langkah** (nomor langkah, jalur, jarak, status `DITERIMA` / `DITOLAK (siklus)`, dan total berjalan). Kompleksitas **O(E log E)**.
+   - **Algoritma Prim** (mulai dari `Titik 0`) menggunakan **Min-Heap Priority Queue (`priority_queue` dengan `greater`)** untuk selalu memilih jalur termurah yang menghubungkan titik baru ke pohon yang sudah terbentuk. Kompleksitas **O((V + E) log V)**.
+   - **Perbandingan Kruskal vs Prim** dalam satu tabel: jumlah jalur terpilih, total jarak, jumlah jalur yang ditinjau, struktur data, serta penghematan dibanding seluruh jalur. Kedua algoritma harus menghasilkan total jarak yang sama.
+   - **Graf kustom**, yaitu pengguna dapat memasukkan jalur sendiri dengan format `<asal> <tujuan> <jarak>`, lalu MST dihitung dengan Kruskal. Jika graf tidak terhubung, program memberi peringatan dan menampilkan *minimum spanning forest* (satu pohon per komponen).
+
+   Kruskal dipilih untuk tampilan langkah karena proses terima/tolak jalurnya mudah diikuti, sedangkan Prim ditambahkan sebagai pembanding dan sebagai verifikasi silang hasil. Urutan jalur dengan jarak sama dibuat deterministik (urut berdasarkan jarak, lalu titik asal, lalu titik tujuan) agar hasil selalu konsisten.
+
+   **Validasi input (graf kustom).** Setiap baris divalidasi sebelum jalur ditambahkan, dan program menampilkan pesan error yang spesifik. Input ditolak jika:
+   - jumlah nilai tidak tepat 3, atau baris kosong,
+   - mengandung huruf, desimal, atau campuran seperti `5x`, maupun angka yang terlalu besar (overflow),
+   - nomor titik di luar rentang 0 - 9 atau negatif,
+   - jalur menghubungkan titik ke dirinya sendiri,
+   - jarak di luar rentang 1 - 1000 km,
+   - jalur sudah ada (termasuk arah sebaliknya).
+
+   Ketik `selesai` untuk menghitung atau `batal` untuk kembali. Menu juga aman terhadap akhir input (EOF) sehingga tidak masuk *infinite loop*.
+
+   **Pengujian otomatis.** Jalankan program dengan argumen `--test`:
+
+   ```
+   g++ -std=c++17 FastTrackLogistics.cpp -o ftl
+   ./ftl --test
+   ```
+
+   Pengujian mencakup 50 kasus: Union-Find, hasil MST pada graf Versi A (32 km, 9 jalur, 7 jalur ditolak, dicocokkan dengan *brute force*), kasus tepi (graf kosong, graf terputus, dua titik, bobot sama semua, nol titik), 250 graf acak (Kruskal = Prim = *brute force*, struktur selalu bebas siklus), serta 19 kasus validasi input.
 
 Link Youtube : TBA
